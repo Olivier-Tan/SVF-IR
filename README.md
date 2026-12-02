@@ -77,6 +77,7 @@ more ergonomic by `TEST` in `test.h`. The pattern is to define these tests in a
 * Tests.
 * Reorganise TypedProgram.
   * Should it include graphs? Should it be closed to the outside?
+  * Make the "subpasses" private, tests need to be a friend
 * Actually define versioning.
 * Serialised/binary format.
 * LLVM->SVFIR translator.
