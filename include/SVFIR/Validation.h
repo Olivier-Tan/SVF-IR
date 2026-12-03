@@ -10,6 +10,11 @@
 
 namespace SVFIR {
 
+// These passes are used for program validation (typeProgram). Otherwise, their
+// being declared here publically is meant for the likes of testing and
+// assertions when, for example, writing transformations rather than general
+// use.
+
 /// An analysis that just checks things. Produces no result or tranformation.
 using CheckAnalysis = std::function<std::optional<Err>(const Program &)>;
 
