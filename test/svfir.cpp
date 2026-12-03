@@ -11,7 +11,7 @@
 
 using namespace SVFIR;
 
-bool roundtrip(void) {
+void roundtrip(void) {
     const std::string program1 = strip(R"(
         (preamble
           (version 0.0)
@@ -123,7 +123,5 @@ bool roundtrip(void) {
     const Result<Program> res3 = parseString(program3);
     TEST(!is<Err>(res3));
     TEST(pretty(get<Program>(res3)) == program3);
-
-    return true;
 }
 

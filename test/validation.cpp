@@ -12,7 +12,7 @@
 
 using namespace SVFIR;
 
-bool testCheckConstantTypes(void) {
+void testCheckConstantTypes(void) {
     static const auto source1 = [](const std::string &c) {
         const std::string &ps =
             "(preamble (version 0.0) (source test))\n"
@@ -150,11 +150,9 @@ bool testCheckConstantTypes(void) {
     TEST(get<Err>(tae9) == ae9);
 
     // TODO: correct programs.
-
-    return true;
 }
 
-bool testCheckTerminatingStmts(void) {
+void testCheckTerminatingStmts(void) {
     static const auto nonTerminatorErr =
     [](const std::string &stmt, const std::string &bb, const Span &span) {
         return Err(
@@ -281,11 +279,9 @@ bool testCheckTerminatingStmts(void) {
     TEST(get<Err>(tae6) == ee6);
 
     // TODO: correct programs.
-
-    return true;
 }
 
-bool testCheckDuplicateVars(void) {
+void testCheckDuplicateVars(void) {
     static const auto globalVarErr =
     [](const std::string &name, const Span &span) {
         return Err(
@@ -470,11 +466,9 @@ bool testCheckDuplicateVars(void) {
     TEST(get<Err>(tae10) == ee10);
 
     // TODO: correct programs.
-
-    return true;
 }
 
-bool testCheckDuplicateBlocks(void) {
+void testCheckDuplicateBlocks(void) {
     static const auto blockErr =
     [](const std::string &name, const Span &span) {
         return Err("Block '" + name + "' previously declared.", span);
@@ -512,12 +506,10 @@ bool testCheckDuplicateBlocks(void) {
     const Result<TypedProgram> &tae2 = typeProgram(p2);
     TEST(is<Err>(tae2));
     TEST(get<Err>(tae2) == ee2);
-
-    return true;
 }
 
 
-bool testCheckVarargStmts(void) {
+void testCheckVarargStmts(void) {
     static const auto varargErr =
     [](const std::string &stmt, const std::string &fn, const Span &span) {
         return Err(
@@ -558,11 +550,9 @@ bool testCheckVarargStmts(void) {
     TEST(get<Err>(tae2) == ee2);
 
     // TODO: correct programs.
-
-    return true;
 }
 
-bool testCheckUndeclaredBlocks(void) {
+void testCheckUndeclaredBlocks(void) {
     static const auto undecErr =
     [](const std::string &name, const Span &span) {
         return Err("Block '" + name + "' undeclared.", span);
@@ -610,11 +600,9 @@ bool testCheckUndeclaredBlocks(void) {
     TEST(get<Err>(tae3) == ee3);
 
     // TODO: correct programs.
-
-    return true;
 }
 
-bool testCheckUndeclaredGlobals(void) {
+void testCheckUndeclaredGlobals(void) {
     static const auto undecErr =
     [](const std::string &name, const Span &span) {
         return Err("Global '" + name + "' undeclared.", span);
@@ -664,11 +652,9 @@ bool testCheckUndeclaredGlobals(void) {
     TEST(get<Err>(tae3) == ee3);
 
     // TODO: correct programs.
-
-    return true;
 }
 
-bool testCheckEntryPredecessors(void) {
+void testCheckEntryPredecessors(void) {
     static const auto predErr =
     [](
         const std::string &entry,
@@ -746,11 +732,9 @@ bool testCheckEntryPredecessors(void) {
     TEST(!is<Err>(tae4));
 
     // TODO: correct programs.
-
-    return true;
 }
 
-bool testCheckPhiStmtArgs(void) {
+void testCheckPhiStmtArgs(void) {
     static const auto dupPredErr =
     [](const std::string &block, const std::string &phi, const Span &span) {
         return Err(
@@ -903,11 +887,9 @@ bool testCheckPhiStmtArgs(void) {
     TEST(get<Err>(tae6) == ee6);
 
     // TODO: correct programs.
-
-    return true;
 }
 
-bool testCheckLocalDefBeforeUse(void) {
+void testCheckLocalDefBeforeUse(void) {
     static const auto useErr =
     [](const std::string &name, const std::string &stmt, const Span &span) {
         return Err(
@@ -1070,6 +1052,4 @@ bool testCheckLocalDefBeforeUse(void) {
     TEST(!is<Err>(tae9));
 
     // TODO: correct programs.
-
-    return true;
 }

@@ -36,7 +36,7 @@ bool operator==(
 
 }  // namespace SVFIR
 
-bool testDominance1(void) {
+void testDominance1(void) {
     using Node = DominatorTree::Node;
 
     static const Program &p = INSIST_PARSE(R"(
@@ -71,11 +71,9 @@ bool testDominance1(void) {
     TEST(!dt.dominates(1, 1));
     TEST(!dt.dominates(1, 0));
     TEST(!dt.dominates(3, 1));
-
-    return true;
 }
 
-bool testDominance2(void) {
+void testDominance2(void) {
     using Node = DominatorTree::Node;
 
     static const Program &p = INSIST_PARSE(R"(
@@ -117,11 +115,9 @@ bool testDominance2(void) {
     TEST(!dt.dominates(4, 3));
     TEST(!dt.dominates(2, 1));
     TEST(!dt.dominates(4, 0));
-
-    return true;
 }
 
-bool testDominance3(void) {
+void testDominance3(void) {
     using Node = DominatorTree::Node;
 
     static const Program &p = INSIST_PARSE(R"(
@@ -154,11 +150,9 @@ bool testDominance3(void) {
     TEST(!dt.dominates(1, 0));
     TEST(!dt.dominates(2, 0));
     TEST(!dt.dominates(2, 1));
-
-    return true;
 }
 
-bool testDominance4(void) {
+void testDominance4(void) {
     using Node = DominatorTree::Node;
 
     static const Program &p = INSIST_PARSE(R"(
@@ -200,11 +194,9 @@ bool testDominance4(void) {
     TEST(!dt.dominates(3, 2));
     TEST(!dt.dominates(3, 1));
     TEST(!dt.dominates(3, 0));
-
-    return true;
 }
 
-bool testPostDominance1(void) {
+void testPostDominance1(void) {
     using Node = DominatorTree::Node;
 
     static const Program &p = INSIST_PARSE(R"(
@@ -246,11 +238,9 @@ bool testPostDominance1(void) {
     TEST(!pdt.dominates(1, 2));
     TEST(!pdt.dominates(1, 3));
     TEST(!pdt.dominates(2, 3));
-
-    return true;
 }
 
-bool testPostDominance2(void) {
+void testPostDominance2(void) {
     using Node = DominatorTree::Node;
 
     static const Program &p = INSIST_PARSE(R"(
@@ -292,11 +282,9 @@ bool testPostDominance2(void) {
     TEST(!pdt.dominates(1, 2));
     TEST(!pdt.dominates(1, 3));
     TEST(!pdt.dominates(2, 3));
-
-    return true;
 }
 
-bool testPostDominance3(void) {
+void testPostDominance3(void) {
     using Node = DominatorTree::Node;
 
     static const Program &p = INSIST_PARSE(R"(
@@ -376,7 +364,4 @@ bool testPostDominance3(void) {
     TEST(!pdt.dominates(5, 4));
     TEST(!pdt.dominates(5, 5));
     TEST(!pdt.dominates(5, 6));
-
-
-    return true;
 }

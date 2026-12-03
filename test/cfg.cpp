@@ -22,7 +22,7 @@ bool operator==(
 
 }  // namespace SVFIR
 
-bool testCfg1(void) {
+void testCfg1(void) {
     using Node = ControlFlowGraph::Node;
 
     static const Program &p = INSIST_PARSE(R"(
@@ -51,11 +51,9 @@ bool testCfg1(void) {
     TEST(cfg.entry() == 0);
     TEST(cfg.uniqueExit().has_value());
     TEST(cfg.uniqueExit().value() == 3);
-
-    return true;
 }
 
-bool testCfg2(void) {
+void testCfg2(void) {
     using Node = ControlFlowGraph::Node;
 
     static const Program &p = INSIST_PARSE(R"(
@@ -87,11 +85,9 @@ bool testCfg2(void) {
     TEST(cfg.nodes == ens);
     TEST(cfg.entry() == 0);
     TEST(!cfg.uniqueExit().has_value());
-
-    return true;
 }
 
-bool testCfg3(void) {
+void testCfg3(void) {
     using Node = ControlFlowGraph::Node;
 
     static const Program &p = INSIST_PARSE(R"(
@@ -110,11 +106,9 @@ bool testCfg3(void) {
     TEST(cfg.nodes == ens);
     TEST(cfg.entry() == 0);
     TEST(!cfg.uniqueExit().has_value());
-
-    return true;
 }
 
-bool testCfg4(void) {
+void testCfg4(void) {
     using Node = ControlFlowGraph::Node;
 
     static const Program &p = INSIST_PARSE(R"(
@@ -137,6 +131,4 @@ bool testCfg4(void) {
     TEST(cfg.entry() == 0);
     TEST(cfg.uniqueExit().has_value());
     TEST(cfg.uniqueExit().value() == 2);
-
-    return true;
 }

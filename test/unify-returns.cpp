@@ -3,7 +3,7 @@
 
 #include "test.h"
 
-bool testUnifyReturns1(void) {
+void testUnifyReturns1(void) {
     const TypedProgram &tp = INSIST_TYPED_PARSE(R"(
         (preamble (version 0.0) (source hand))
         (variables)
@@ -49,10 +49,9 @@ bool testUnifyReturns1(void) {
               (ret void))))))
     )");
     TEST(pretty(utp) == eutp);
-    return true;
 }
 
-bool testUnifyReturns2(void) {
+void testUnifyReturns2(void) {
     const TypedProgram &tp = INSIST_TYPED_PARSE(R"(
         (preamble (version 0.0) (source hand))
         (variables (@v (i32 200)))
@@ -107,10 +106,9 @@ bool testUnifyReturns2(void) {
               (ret %unified-ret [i32]))))))
     )");
     TEST(pretty(utp) == eutp);
-    return true;
 }
 
-bool testUnifyReturns3(void) {
+void testUnifyReturns3(void) {
     const std::string &p = strip(R"(
         (preamble
           (version 0.0)
@@ -129,10 +127,9 @@ bool testUnifyReturns3(void) {
     const TypedProgram &tp = INSIST_TYPED_PARSE(p);
     const TypedProgram &utp = unifyReturns(tp);
     TEST(pretty(utp.program) == p);
-    return true;
 }
 
-bool testUnifyReturns4(void) {
+void testUnifyReturns4(void) {
     const TypedProgram &tp = INSIST_TYPED_PARSE(R"(
         (preamble (version 0.0) (source hand))
         (variables (@v (i32 200)))
@@ -159,5 +156,4 @@ bool testUnifyReturns4(void) {
               (ret %unified-ret [ptr]))))))
     )");
     TEST(pretty(utp) == eutp);
-    return true;
 }

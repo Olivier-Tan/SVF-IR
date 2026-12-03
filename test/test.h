@@ -4,6 +4,8 @@
 #include <functional>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
+#include <string>
 
 #include "SVFIR/Ast.h"
 #include "SVFIR/Contracts.h"
@@ -13,17 +15,19 @@
 
 using namespace SVFIR;
 
-using TestFunction = std::function<bool(void)>;
+struct TestError : public std::logic_error {
+    TestError(const std::string &msg) : std::logic_error(msg) { }
+};
 
-/// When expr evaluates to false prints an error message and returns false from
-/// enclosing function.
+using TestFunction = std::function<void(void)>;
+
+/// Throws a TestError when expr evaluates to false.
 #define TEST(expr)\
     if (!(expr)) {\
-        std::cerr\
-            << "FAILURE at " << __FILE__ << ":" << __LINE__\
-            << " '" << #expr << "'"\
-            << std::endl;\
-        return false;\
+        throw(TestError(\
+            "'" #expr "' "\
+            "failed at " __FILE__ ":" + std::to_string(__LINE__) + "."\
+        ));\
     }
 
 /// Parse string src, insisting it is syntactically valid.

@@ -18,9 +18,22 @@
 bool runTests(const std::string &title, const std::vector<TestFunction> &tests) {
     unsigned int successes = 0;
     unsigned int failures = 0;
-    for (const TestFunction &tf : tests) {
-        if (tf()) { ++successes; }
-        else { ++failures; }
+    for (size_t i = 0; i < tests.size(); ++i) {
+        const TestFunction &tf = tests[i];
+        try {
+            tf();
+            ++successes;
+        } catch (ContractError &ce) {
+            std::cerr
+                << "[" << title << ":" << i << "] "
+                << "Contract violated: " << ce.what() << std::endl;
+            ++failures;
+        } catch (TestError &te) {
+            std::cerr
+                << "[" << title << ":" << i << "] "
+                << "Test failed: " << te.what() << std::endl;
+            ++failures;
+        }
     }
 
     std::cout

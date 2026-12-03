@@ -1,20 +1,30 @@
+#ifndef CONTRACTS_H
+#define CONTRACTS_H
+
 #include <cstdlib>
 #include <iostream>
+#include <string>
+#include <stdexcept>
 
-/// When expr evaluates to false prints an error message and aborts.
+// std::logic_errors appear to get shown by both modern Clang and modern GCC.
+struct ContractError : public std::logic_error
+{
+    ContractError(const std::string &msg) : std::logic_error(msg) { }
+};
+
+/// Throws a ContractError When expr evaluates to false.
 #define insist(expr)\
     if (!(expr)) {\
-        std::cerr\
-            << "Failed at " << __FILE__ << ":" << __LINE__ << ". "\
-            << "Insisted '" << #expr << "'"\
-            << std::endl;\
-        std::abort();\
+        throw(ContractError(\
+            "Insisted '" #expr "'"\
+            " at " __FILE__ ":" + std::to_string(__LINE__) + ". "\
+        ));\
     }
 
-/// Aborts when reached.
+/// Throws a ContractError when reached.
 #define unreachable()\
-    std::cerr\
-        << "Reached unreachable at "\
-        << __FILE__ << ":" << __LINE__\
-        << std::endl;\
-    std::abort();
+    throw(ContractError(\
+        "Reached unreachable at " __FILE__ ":" + std::to_string(__LINE__)\
+    ));
+
+#endif  // CONTRACTS_H

@@ -15,6 +15,7 @@ Style
   * A for-loop or an if-statement on a single line looks like
     `if (foo) { bar; }`
 * No exceptions thrown or caught.
+  * Exception: throwing in `Contracts.h` and catching in `test/`.
 * C++17.
 * *Very* generous use of `const`.
 * *Very* generous use of references, `const` of course.

@@ -13,7 +13,7 @@
 
 using namespace SVFIR;
 
-bool testLinkErrs(void) {
+void testLinkErrs(void) {
     static const auto diffSigsErr = [](const Name &fn, const Span &span) {
         return Err(
             "The function '" + fn + "' appears on both the "
@@ -175,11 +175,9 @@ bool testLinkErrs(void) {
     const Result<TypedProgram> &ae9 = link(p9l, p9r, Linkage::STRONG);
     TEST(is<Err>(ae9));
     TEST(get<Err>(ae9) == doubleVarErr("@g", Span(Loc(3, 20), Loc(3, 32))));
-
-    return true;
 }
 
-bool testLinker(void) {
+void testLinker(void) {
     // TODO
 
     const TypedProgram &p1l = INSIST_TYPED_PARSE(R"(
@@ -206,6 +204,4 @@ bool testLinker(void) {
               (ret (i32 1)))))))
     )");
     TEST(pretty(get<TypedProgram>(lp1)) == elp1);
-
-    return true;
 }
