@@ -26,10 +26,109 @@ const PtrType FAB_PTR_TYPE = PtrType(FAB_SPAN);
 const IntType FAB_INT8_TYPE = IntType(IntType::Kind::I8, FAB_SPAN);
 const VoidType FAB_VOID_TYPE = VoidType(FAB_SPAN);
 
-// buildSymbolTable ////////////////////////////////////////////////////////////
-/// To be used by the buildSymbolTable pass. (*this)() should be cotinually
-/// called on statements in def-use order. At the end of this, a mapping of
-/// local names to types can then be pulled out via types().
+////////////////////////////////////////////////////////////////////////////////
+/// PASS: checkConstantTypes
+/// DEPS: --
+/// Checks that the type of a typed constant matches its partner constant.
+/// TODO: this can be pushed to the grammar, consider that...
+/// TODO: consider semantics for int/float not fitting in width.
+////////////////////////////////////////////////////////////////////////////////
+Err _typedConstMismatchErr(const TypedConstant &tc) {
+    std::string expType;
+    if (is<IntConstant>(tc.constant)) { expType = "integer type"; }
+    else if (is<FloatConstant>(tc.constant)) { expType = "float type"; }
+    else if (is<NullConstant>(tc.constant)) { expType = "pointer type"; }
+    else if (is<SeqConstant>(tc.constant)) { expType = "aggregation type"; }
+    else { unreachable(); }
+
+    return Err(
+        "Constant typed incorrectly. Declared as '" + pretty(tc.type) + "' but "
+        "expected " + expType + " for '" + pretty(tc.constant) + "' in '" +
+        pretty(tc) + "'.",
+        span(tc)
+    );
+}
+
+std::optional<Err> _checkConstantType(const TypedConstant &tc) {
+    if (
+        is<VoidType>(tc.type) ||
+        (is<IntType>(tc.type) && !is<IntConstant>(tc.constant)) ||
+        (is<FloatType>(tc.type) && !is<FloatConstant>(tc.constant)) ||
+        (is<PtrType>(tc.type) && !is<NullConstant>(tc.constant)) ||
+        (is<AggType>(tc.type) && !is<SeqConstant>(tc.constant))
+    ) {
+        return _typedConstMismatchErr(tc);
+    }
+
+    if (is<SeqConstant>(tc.constant)) {
+        // We check is<AggType> above.
+        const AggType &at = get<AggType>(tc.type);
+        const SeqConstant &sc = get<SeqConstant>(tc.constant);
+        if (sc.vals.size() != at.slots) {
+            return Err(
+                "Declared sequence constant to have " +
+                std::to_string(at.slots) + " slots but in actuality has " +
+                std::to_string(sc.vals.size()) + " slots in '" +
+                pretty(tc) + "'.",
+                span(tc)
+            );
+        }
+
+        for (const Val &v : get<SeqConstant>(tc.constant).vals) {
+            if (is<TypedConstant>(v)) {
+                const std::optional<Err> &ce =
+                    _checkConstantType(get<TypedConstant>(v));
+                if (ce.has_value()) { return ce.value(); }
+            }
+        }
+    }
+
+    return std::nullopt;
+}
+
+std::optional<Err> checkConstantTypes(const Program &p) {
+    for (const GlobalVar &gv : p.globalVars) {
+        if (!gv.isOpaque() && is<TypedConstant>(gv.val.value())) {
+            const TypedConstant &tc = get<TypedConstant>(gv.val.value());
+            const std::optional<Err> &ce = _checkConstantType(tc);
+            if (ce.has_value()) { return ce.value(); }
+        }
+    }
+
+    for (const Function &fn : p.functions) {
+        if (!fn.isOpaque()) {
+            for (const BasicBlock &bb : fn.body.value()) {
+                for (const Statement &s : bb.stmts) {
+                    const std::vector<Val> &uvs = usedVals(s);
+                    for (const Val &uv : uvs) {
+                        if (is<TypedConstant>(uv)) {
+                            const std::optional<Err> &ce =
+                                _checkConstantType(get<TypedConstant>(uv));
+                            if (ce.has_value()) { return ce.value(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return std::nullopt;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+/// PASS: buildSymbolTable
+/// DEPS: checkConstantTypes, all passes in Validation.h.
+/// Type checks the program, raising an error on any type error. Otherwise
+/// returns a symbol table for the program. Type checking involves:
+///  * That operands of statements (including types in convert/bitcast)
+///    are appropriately typed.
+///    * For calls, this involves checking that *some* function exists with
+///      a matching signature.
+///  * That typed constants carry appropriate types.
+////////////////////////////////////////////////////////////////////////////////
+/// (*this)() should be cotinually called on statements in def-use order. At the
+/// end of this, a mapping of local names to types can then be pulled out via
+/// types().
 struct Typer {
 private:
     SymbolTable::TypeMap _types;
@@ -514,10 +613,6 @@ std::vector<Index> _defUseBlockOrder(const Function &fn) {
     return order;
 }
 
-}  // Anonymous namespace.
-
-namespace SVFIR {
-
 Result<SymbolTable> buildSymbolTable(const Program &p) {
     SymbolTable::SigMap sigs;
     for (const Function &fn : p.functions) {
@@ -547,7 +642,16 @@ Result<SymbolTable> buildSymbolTable(const Program &p) {
     return SymbolTable(sigs, fnTables);
 }
 
+
+}  // Anonymous namespace.
+
+namespace SVFIR {
+
 Result<TypedProgram> typeProgram(const Program &p) {
+    return TypedProgram::typeProgram(p);
+}
+
+Result<TypedProgram> TypedProgram::typeProgram(const Program &p) {
     const std::optional<Err> &ae = analyse(
         p,
         {
@@ -570,6 +674,5 @@ Result<TypedProgram> typeProgram(const Program &p) {
     else { return TypedProgram(p, get<SymbolTable>(syms)); }
     unreachable();
 }
-
 
 }  // namespace SVFIR.

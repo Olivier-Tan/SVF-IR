@@ -152,37 +152,13 @@ TypedProgram unifyReturns(const TypedProgram &tp) {
 
     const Program &up =
         Program(p.preamble, p.globalVars, unifiedFunctions, p.md, p.span);
-
-    // For any function where unification took place, we *may* have introduced
-    // a single new identifier. It does not have a type and we will now give it
-    // a type. We'll iterate over the original program to see which functions
-    // were actually unified.
-    // TODO: can avoid this if the only functions unified return void.
-    SymbolTable::FnTables fnTables = tp.symbols.fnTables;
-    for (Index i = 0; i < p.functions.size(); ++i) {
-        if (needsUnification(p.functions[i])) {
-            const Function &ufn = up.functions[i];
-            if (!is<VoidType>(ufn.type)) {
-                for (const BasicBlock &bb : ufn.body.value()) {
-                    if (is<RetStmt>(bb.stmts.back())) {
-                        // At this point we are in a function with returns
-                        // unified by the transformation pass, which is
-                        // non-void, and we are in the sole basic block
-                        // with the return. The first statement of this
-                        // block must be the introduced phi statement.
-                        insist(is<PhiStmt>(bb.stmts.front()));
-                        const Id &phiId = get<PhiStmt>(bb.stmts.front()).id;
-                        insist(!fnTables.at(ufn.id.name).count(phiId.name));
-                        // The introduced variable will be returned so its
-                        // type must be the return type.
-                        fnTables.at(ufn.id.name).insert({phiId.name, ufn.type});
-                    }
-                }
-            }
-        }
-    }
-
-    return TypedProgram(up, SymbolTable(tp.symbols.fnSigs, fnTables));
+    // TODO: previously we manually updated the symbol table. Now that all
+    // typing infrastructure is private, we simply retype the whole program.
+    // We need to see if this has performance implications, and if so, if
+    // we can simply make typeProgram faster to not matter.
+    const Result<TypedProgram> &utp = typeProgram(up);
+    insist(is<TypedProgram>(utp));
+    return get<TypedProgram>(utp);
 }
 
 }  // namespace SVFIR

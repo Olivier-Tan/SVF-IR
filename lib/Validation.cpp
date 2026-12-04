@@ -248,60 +248,6 @@ std::optional<Err> _checkLocalDefBeforeUse(
     return std::nullopt;
 }
 
-// checkConstantTypes //////////////////////////////////////////////////////////
-Err _typedConstMismatchErr(const TypedConstant &tc) {
-    std::string expType;
-    if (is<IntConstant>(tc.constant)) { expType = "integer type"; }
-    else if (is<FloatConstant>(tc.constant)) { expType = "float type"; }
-    else if (is<NullConstant>(tc.constant)) { expType = "pointer type"; }
-    else if (is<SeqConstant>(tc.constant)) { expType = "aggregation type"; }
-    else { unreachable(); }
-
-    return Err(
-        "Constant typed incorrectly. Declared as '" + pretty(tc.type) + "' but "
-        "expected " + expType + " for '" + pretty(tc.constant) + "' in '" +
-        pretty(tc) + "'.",
-        span(tc)
-    );
-}
-
-std::optional<Err> _checkConstantType(const TypedConstant &tc) {
-    if (
-        is<VoidType>(tc.type) ||
-        (is<IntType>(tc.type) && !is<IntConstant>(tc.constant)) ||
-        (is<FloatType>(tc.type) && !is<FloatConstant>(tc.constant)) ||
-        (is<PtrType>(tc.type) && !is<NullConstant>(tc.constant)) ||
-        (is<AggType>(tc.type) && !is<SeqConstant>(tc.constant))
-    ) {
-        return _typedConstMismatchErr(tc);
-    }
-
-    if (is<SeqConstant>(tc.constant)) {
-        // We check is<AggType> above.
-        const AggType &at = get<AggType>(tc.type);
-        const SeqConstant &sc = get<SeqConstant>(tc.constant);
-        if (sc.vals.size() != at.slots) {
-            return Err(
-                "Declared sequence constant to have " +
-                std::to_string(at.slots) + " slots but in actuality has " +
-                std::to_string(sc.vals.size()) + " slots in '" +
-                pretty(tc) + "'.",
-                span(tc)
-            );
-        }
-
-        for (const Val &v : get<SeqConstant>(tc.constant).vals) {
-            if (is<TypedConstant>(v)) {
-                const std::optional<Err> &ce =
-                    _checkConstantType(get<TypedConstant>(v));
-                if (ce.has_value()) { return ce.value(); }
-            }
-        }
-    }
-
-    return std::nullopt;
-}
-
 }  // Anonymous namespace
 
 namespace SVFIR {
@@ -507,35 +453,6 @@ std::optional<Err> checkUndeclaredGlobals(const Program &p) {
                             return Err(
                                 "Global '" + u.name + "' undeclared.", span(u)
                             );
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    return std::nullopt;
-}
-
-std::optional<Err> checkConstantTypes(const Program &p) {
-    for (const GlobalVar &gv : p.globalVars) {
-        if (!gv.isOpaque() && is<TypedConstant>(gv.val.value())) {
-            const TypedConstant &tc = get<TypedConstant>(gv.val.value());
-            const std::optional<Err> &ce = _checkConstantType(tc);
-            if (ce.has_value()) { return ce.value(); }
-        }
-    }
-
-    for (const Function &fn : p.functions) {
-        if (!fn.isOpaque()) {
-            for (const BasicBlock &bb : fn.body.value()) {
-                for (const Statement &s : bb.stmts) {
-                    const std::vector<Val> &uvs = usedVals(s);
-                    for (const Val &uv : uvs) {
-                        if (is<TypedConstant>(uv)) {
-                            const std::optional<Err> &ce =
-                                _checkConstantType(get<TypedConstant>(uv));
-                            if (ce.has_value()) { return ce.value(); }
                         }
                     }
                 }

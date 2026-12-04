@@ -8,8 +8,7 @@
 
 namespace SVFIR {
 
-/// Check program for any semantic errors including name misuses, type errors,
-/// and others, and produce queriable type information.
+/// Wrapper on TypedProgram::typeProgram. See documentation there.
 Result<struct TypedProgram> typeProgram(const Program &);
 
 /// Function signature made up of types.
@@ -58,39 +57,20 @@ struct SymbolTable {
 ///       symbol table after a transformation. Something to think about, maybe
 ///       make the constructor private and give friend access? That's not
 ///       extensible.
-class TypedProgram {
-public:
+struct TypedProgram {
     const Program program;
     const SymbolTable symbols;
 
-public:
+    /// Check program for any semantic errors including name misuses, type
+    /// errors, and others, and produce queriable type information.
+    static Result<struct TypedProgram> typeProgram(const Program &);
+
+private:
     /// *Program must be a valid program and symbols must correctly represent
     /// the type information of program.*
     TypedProgram(const Program &program, const SymbolTable &symbols)
     : program(program), symbols(symbols) { }
 };
-
-////////////////////////////////////////////////////////////////////////////////
-/// PASS: checkConstantTypes
-/// DEPS: --
-/// Checks that the type of a typed constant matches its partner constant.
-/// TODO: this can be pushed to the grammar, consider that...
-/// TODO: consider semantics for int/float not fitting in width.
-////////////////////////////////////////////////////////////////////////////////
-std::optional<Err> checkConstantTypes(const Program &);
-
-////////////////////////////////////////////////////////////////////////////////
-/// PASS: buildSymbolTable
-/// DEPS: checkConstantTypes, all passes in Validation.h.
-/// Type checks the program, raising an error on any type error. Otherwise
-/// returns a symbol table for the program. Type checking involves:
-///  * That operands of statements (including types in convert/bitcast)
-///    are appropriately typed.
-///    * For calls, this involves checking that *some* function exists with
-///      a matching signature.
-///  * That typed constants carry appropriate types.
-////////////////////////////////////////////////////////////////////////////////
-Result<SymbolTable> buildSymbolTable(const Program &);
 
 }  // namespace SVFIR
 
