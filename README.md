@@ -76,9 +76,6 @@ called are deemed to have passed. The pattern is to define these tests in a
 ## TODO
 
 * Tests.
-* Reorganise TypedProgram.
-  * Should it include graphs? Should it be closed to the outside?
-  * Make the "subpasses" private, tests need to be a friend
 * Actually define versioning.
 * Serialised/binary format.
 * LLVM->SVFIR translator.
