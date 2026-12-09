@@ -251,6 +251,21 @@ DominatorTree::Tour mkTour(
     return DominatorTree::Tour(arrival, withdrawal);
 }
 
+/// DOT statements for n and all nodes below it: one line declaring each
+/// node and one line for each edge from a node to its child.
+std::string dotSubtree(const Node &n) {
+    std::string s =
+        "    " + std::to_string(n.id)
+        + " [label=\"" + n.toAbbrString() + "\"];\n";
+    for (const Node &child : n.children) {
+        s += "    " + std::to_string(n.id);
+        s += " -> " + std::to_string(child.id) + ";\n";
+        s += dotSubtree(child);
+    }
+
+    return s;
+}
+
 }  // Anonymous namespace
 
 namespace SVFIR {
@@ -297,6 +312,10 @@ std::string DominatorTree::toString(void) const {
     }
 
     return s;
+}
+
+std::string DominatorTree::toDotGraph(void) const {
+    return "digraph DominatorTree {\n" + dotSubtree(root) + "}";
 }
 
 bool DominatorTree::Node::operator==(const Node &n) const {

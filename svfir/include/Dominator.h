@@ -90,6 +90,11 @@ public:
     bool dominates(const Index x, const Index y) const;
 
     std::string toString(void) const;
+
+    /// The tree as a graph in the DOT language. Each node is labelled with its
+    /// toAbbrString and has an edge to each of its children. Unreachable
+    /// nodes are not included.
+    std::string toDotGraph(void) const;
 };
 
 }  // namespace SVFIR
